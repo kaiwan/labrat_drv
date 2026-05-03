@@ -110,7 +110,8 @@ lsmod |grep -w ${KDRV} >/dev/null 2>&1 || {
 
 trap 'echo "Ok quitting" ; clrscr ; exit 0' INT QUIT #EXIT
 
-SLAVE_ADDR=003c
+SLAVE_ADDR=004c
+#SLAVE_ADDR=003c
 SYSFS_DIR=/sys/bus/i2c/devices/${I2C_BUS}-${SLAVE_ADDR}
 ROW0=${SYSFS_DIR}/write_smallfont_to_row0
 ROW1=${SYSFS_DIR}/write_smallfont_to_row1
@@ -129,6 +130,8 @@ Change as required.
 "
 
 sudo chmod a+w ${ROW0} ${ROW1} ${ROW2} ${ROW3} ${ROW4} ${ROW5} ${ROW6} ${ROW7} ${ROWS2TO6_LARGE} || exit 1
+
+#eip
 
 clrscr
 fill_all_rows_smallfont "0123456789 2345678"
