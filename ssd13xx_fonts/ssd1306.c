@@ -8,7 +8,7 @@
  * The really awesome thing: this driver is now multidevice-capable.
  * We define the DT Overlay with as many OLED compatible devices as we have
  * and the kernel auto-invokes our probe method N times, where N is the number
- * of OLED SSD13xx screens present!
+ * of OLED SSD13xx screens present! (Currently, N == 2 for the BeaglePlay.)
  * The probe also figures out which devices are actually connected, instantiating
  * a driver instance if they're present, else skipping them (we do so via a simple
  * I2C communication with the device on the DT-provided I2C bus#:addr; if it fails,
@@ -481,7 +481,7 @@ static void write_string_smallfont(struct i2c_client *client, const char *buf, u
 			SSD1306_Write(client, DATA, 0x00);
 		else
 	#endif
-			RENDER_SMALLFONT(client, char2write);
+		RENDER_SMALLFONT(client, char2write);
 	}
 }
 
@@ -490,22 +490,22 @@ static void write_string_smallfont(struct i2c_client *client, const char *buf, u
  *  where N=[0..7]
  * Write the user-supplied string @buf (for @count bytes) to row @row of the
  * OLED, approx centred horizontally (landscape orientation assumed).
- * We ASSUME that @buf contains an ASCIIZ string (NUL-terminated)
+ * We ASSUME that @buf contains an ASCIIZ string.
  */
 #define WRITE_TO_ROW_FUNC(row)                                                 \
 static ssize_t write_smallfont_to_row##row##_store(struct device *dev,         \
                         struct device_attribute *attr,                         \
                         const char *buf, size_t count)                         \
 {                                                                              \
-	struct i2c_client *client = to_i2c_client(dev);			       \
-	u8 x; \
-	if (mutex_lock_interruptible(&mtx))                                    \
-		return -EINTR;                                                 \
-	x = setup_str_to_display(buf, count); \
-	write_string_smallfont(client, buf, x, row); \
-	mutex_unlock(&mtx);                                                    \
-	return count;                                                          \
-}                                                                              \
+	struct i2c_client *client = to_i2c_client(dev);		   	\
+	u8 x; 													\
+	if (mutex_lock_interruptible(&mtx))                     \
+		return -EINTR;                                      \
+	x = setup_str_to_display(buf, count); 					\
+	write_string_smallfont(client, buf, x, row);		    \
+	mutex_unlock(&mtx);                                     \
+	return count;                                           \
+}                                                           \
 static DEVICE_ATTR_WO(write_smallfont_to_row##row)
 
 WRITE_TO_ROW_FUNC(0);
@@ -523,7 +523,7 @@ static void ssd1306_remove(struct i2c_client *client)
 static int ssd1306_remove(struct i2c_client *client)
 #endif
 {
-	SSD1306_Fill(client, 0x00);	//fill the OLED with this data
+	SSD1306_Fill(client, 0x00);			// fill the OLED with this data
 	SSD1306_Write(client, CMD, 0xAE);	// Entire Display OFF
 #if 0
 	device_remove_file(&client->dev, &dev_attr_row_end);
@@ -590,12 +590,12 @@ static int ssd1306_probe(struct i2c_client *client,	// named as 'client' or 'dev
                 client->adapter->nr, client->addr);
 
 	// Are you really there??
-        ret = i2c_smbus_read_byte(client);
+	ret = i2c_smbus_read_byte(client);
 	if (ret < 0) {
 		dev_info(dev, " Whoops, no device found on bus %d, addr 0x%02x\n",
 			client->adapter->nr, client->addr);
-                return -ENODEV;
-        }
+		return -ENODEV;
+	}
 	else
 		dev_info(dev, " detected!\n");
 
@@ -614,8 +614,8 @@ static int ssd1306_probe(struct i2c_client *client,	// named as 'client' or 'dev
 	 * 3. When everything is ready, register the new device to the framework
 	 */
 	SSD1306_DisplayInit(client);
-	SSD1306_Fill(client, 0x00);	// fill the OLED with this data
-	SSD1306_Fill(client, 0xAB);	// fill the OLED with this data
+	SSD1306_Fill(client, 0x00);
+	SSD1306_Fill(client, 0xAB);
 
 	/*
 	 * Create the sysfs pseudofiles, one for each display row we can write to
@@ -711,7 +711,6 @@ MODULE_DEVICE_TABLE(i2c, ssd1306_id);
  *                                 (ARM32, Aarch64, PPC, etc)
  */
 #ifdef CONFIG_OF
-/* DT isn't being used as of now at least ... */
 static const struct of_device_id ssd1306_of_match[] = {
 	/*
 	 * ARM/PPC/etc: matching by DT 'compatible' property
@@ -739,7 +738,7 @@ static struct i2c_driver ssd1306_driver = {
 	.driver = {
 		   .name = SLAVE_DEVICE_NAME,
 		   .owner = THIS_MODULE,
-		    .of_match_table = of_match_ptr(ssd1306_of_match),  // DT[O]
+		   .of_match_table = of_match_ptr(ssd1306_of_match),  // DT[O]
 		   },
 	.probe = ssd1306_probe,
 	.remove = ssd1306_remove,
