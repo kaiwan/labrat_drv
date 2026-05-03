@@ -42,7 +42,7 @@ echo -n "${HUMD_FP}%" > ${OLED_LARGE_ROW_TARGET}
 #  Set to 3	For the TI BeaglePlay connected via the MikroBUS connector (int)
 setup_display_on_oled()
 {
-OLED_I2CBUS=3
+OLED_I2CBUS=1  #3
 OLED_SSD_ADDR=3c  # 0x3c
 SYSFS_OLED_PFX=/sys/bus/i2c/devices/${OLED_I2CBUS}-00${OLED_SSD_ADDR}
 OLED_LARGE_ROW_TARGET=${SYSFS_OLED_PFX}/write_largefont_rows2to6
