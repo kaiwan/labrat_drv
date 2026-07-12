@@ -260,7 +260,7 @@ static struct i2c_driver adxl345_driver = {
  *
  * module_foo_driver() macro;
  *
- * where <foo> is typically one of:
+ * where <foo-bus> is typically one of:
  *  acpi_button, cnic, cpufreq, gameport, hid, i2c, ide_pci, ipmi, mbus, mmc,
  *  pci, platform, pnp, scsi, sdio, serio, spi, tty, usb, usb_serial, vme
  * There are several foo_register_driver() APIs; see a list (for 5.4.0) here:
