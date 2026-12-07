@@ -8,11 +8,14 @@
  * The really awesome thing: this driver is now multidevice-capable.
  * We define the DT Overlay with as many OLED compatible devices as we have
  * and the kernel auto-invokes our probe method N times, where N is the number
- * of OLED SSD13xx screens present! (Currently, N == 2 for the BeaglePlay.)
- * The probe also figures out which devices are actually connected, instantiating
- * a driver instance if they're present, else skipping them (we do so via a simple
- * I2C communication with the device on the DT-provided I2C bus#:addr; if it fails,
- * we understand that the device isn't physically connected, else it is).
+ * of OLED SSD13xx screens present! (Have currently tested this driver with 2
+ * OLED displays, the original SSD1306 and the slightly superior SSD1315 on the
+ * BeaglePlay board.)
+ * The probe figures out which devices are actually connected, instantiating
+ * a driver instance if they're present, else skipping them (we do so via a
+ * simple I2C communication with the device on the DT-provided I2C bus#:addr;
+ * if it fails, we understand that the device isn't physically connected, else
+ * it is).
  *
  * Uses DT overlay:
  * - TI BeaglePlay: oled_ssd13xx_bgp.dtso
@@ -25,7 +28,6 @@
  *  [ ] clear curr row
  */
 #define pr_fmt(fmt) "%s:%s(): " fmt, KBUILD_MODNAME, __func__
-//#define dev_fmt(fmt) "%s(): " fmt, __func__
 
 #include <linux/init.h>
 #include <linux/module.h>
@@ -570,9 +572,9 @@ static int ssd1306_remove(struct i2c_client *client)
  * (See Commit cdf8509)
  */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
-static int ssd1306_probe(struct i2c_client *client) 	// named as 'client' or 'dev'
+static int ssd1306_probe(struct i2c_client *client)
 #else
-static int ssd1306_probe(struct i2c_client *client,	// named as 'client' or 'dev'
+static int ssd1306_probe(struct i2c_client *client,
 		       const struct i2c_device_id *id)
 #endif
 {
@@ -692,6 +694,7 @@ out_fail0:
  *                                 (ARM32, Aarch64, PPC, etc)
  *  by ACPI ID : for devices on ACPI tables (x86)
  */
+#if 0
 /*
  * 1. By name : for platform & I2C devices
  * The <foo>_device_id structure:
@@ -700,17 +703,17 @@ out_fail0:
  *  pnp, platform, scsi, sdio, serio, spi, tty, usb, usb_serial, vme
  */
 static const struct i2c_device_id ssd1306_id[] = {
-	{SLAVE_DEVICE_NAME, 0},	/* matching by name; required for platform and i2c
-				 * devices & drivers */
+	{ SLAVE_DEVICE_NAME, 0 }, /* matching by name; required for platform and spi
+				   * devices & drivers */
 	// f.e.: { "pcf8563", 0 },
-	{}
+	{ }
 };
 MODULE_DEVICE_TABLE(i2c, ssd1306_id);
+#endif
 
 /* 2. By DT 'compatible' property : for devices on the Device Tree
  *                                 (ARM32, Aarch64, PPC, etc)
  */
-#ifdef CONFIG_OF
 static const struct of_device_id ssd1306_of_match[] = {
 	/*
 	 * ARM/PPC/etc: matching by DT 'compatible' property
@@ -724,25 +727,25 @@ static const struct of_device_id ssd1306_of_match[] = {
 	 * so that the kernel-default fb_ssd1306 driver doesn't get matched and
 	 * loaded.
 	 */
-	{.compatible = "custom,ssd1306"},
-	{.compatible = "custom,ssd1315"},
-	{}
+	{ .compatible = "custom,ssd1306" },
+	{ .compatible = "custom,ssd1315" },
+	{ }
 };
+
 MODULE_DEVICE_TABLE(of, ssd1306_of_match);
-#endif
 
 /*
  * I2C driver Structure that has to be added to linux
  */
 static struct i2c_driver ssd1306_driver = {
 	.driver = {
-		   .name = SLAVE_DEVICE_NAME,
-		   .owner = THIS_MODULE,
-		   .of_match_table = of_match_ptr(ssd1306_of_match),  // DT[O]
-		   },
+		.name = SLAVE_DEVICE_NAME,
+		.owner = THIS_MODULE,
+		.of_match_table = ssd1306_of_match,  // DT[O]
+	},
 	.probe = ssd1306_probe,
 	.remove = ssd1306_remove,
-	.id_table = ssd1306_id,
+//	.id_table = ssd1306_id,
 };
 
 static int __init oled_driver_init(void)
@@ -760,7 +763,6 @@ static int __init oled_driver_init(void)
 
 static void __exit oled_driver_exit(void)
 {
-//	i2c_del_driver(&ssd1306_driver);
 	pr_info("unloaded\n");
 }
 
