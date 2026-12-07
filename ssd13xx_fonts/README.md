@@ -1,7 +1,7 @@
 **labrat_drv / fonts_ssd1306 : README**
 
 **The new and redone SSD1306 OLED display driver-with-a-few-larger-fonts project !**
-
+<hr>
 We assume the OLED SSD1306 is in landscape orientation..
 
 Dimensions in landscape orientation (which we always assume its in):
@@ -12,12 +12,12 @@ Colo(u)rs:
 
   * Row 0 and row 1 renders in yellow color
   * Rows 2 to 7 render in blue color
-
+<hr>
 ***New! See the demo video!***
 
-ssd1306_oled_drvdemo_video_2025-07-08.mp4
+SSD13xx_OLED_BGP_demo.mp4
 
-
+<hr>
 You can render the display in two fonts:
 
  1. The 'default' small 8x8 bit font:  
@@ -35,6 +35,7 @@ This renders only a few supported chars in a 'large' font occupying rows 2 to 6
    *[This particular implementation's geared towards rendering a Temperature and
    Humidity values in Celsius (C) or as a percentage (%) resp]*
 
+<hr>
 The ssd1306 kernel module driver sets up several sysfs pseudofiles which is of
 course the interface via which we can write to the rows of the display; the
 following sysfs entries are created under (typically)
@@ -64,9 +65,9 @@ following sysfs entries are created under (typically)
 
 Note that the entries are root writable only by default (our `try` script chmod's
 the perm to make it world-writable).
-
+<hr>
 See the `try` script to learn how to write to the display via several examples..
-
+<hr>
 <br><br>
 
 *WIP*
