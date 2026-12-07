@@ -151,8 +151,8 @@ ifeq (,$(shell which dtc))
 	$(error ERROR: install the DTC compiler first)
 endif
 	@echo "--- compiles the Device Tree Blob (DTB) from the DTS (ARM/PPC/etc) ---"
-	dtc -@ -I dts -O dtb -o $(FNAME_DT).dtbo $(FNAME_DT).dtso
-	sudo cp $(FNAME_DT).dtbo /boot/firmware/overlays/
+	dtc -@ -I dts -O dtb -o oled_ssd13xx_bgp.dtbo oled_ssd13xx_bgp.dtso
+	sudo cp oled_ssd13xx_bgp.dtbo /boot/firmware/overlays/
 	@echo "*** MUST UPDATE /boot/firmware/extlinux/extlinux.conf to reflect new DTBO"
 nsdeps:
 	@echo "--- nsdeps (namespace dependencies resolution; for possibly importing ns's) ---"
