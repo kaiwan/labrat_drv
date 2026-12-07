@@ -15,7 +15,7 @@ Colo(u)rs:
 
 ***New! See the demo video!***
 
-ssd1306_oled_drvdemo_video_2025-07-08.mp4
+SSD13xx_OLED_BGP_demo.mp4
 
 
 You can render the display in two fonts:
