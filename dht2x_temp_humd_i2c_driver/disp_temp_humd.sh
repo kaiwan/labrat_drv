@@ -58,7 +58,8 @@ set +e
   sudo rmmod ${OLEDDRV} 2>/dev/null || true
   echo "${name}: loading driver ${OLEDDRV} now..."
   [[ ! -f ${OLEDDRV}.ko ]] && make || true
-  sudo insmod ${OLEDDRV}.ko i2cbus=${OLED_I2CBUS} || {
+  
+  lsmod |grep -w ${OLEDDRV} || sudo insmod ${OLEDDRV}.ko i2cbus=${OLED_I2CBUS} || {
 	echo "insmod failed!" ;  exit 1
   } && true
 #}
@@ -172,6 +173,6 @@ do
    temp=$(cat ${temp_file})
    humd=$(cat ${humd_file})
    echo "${temp},${humd}"
-   [[ ${DISPLAY_ON_OLED} -eq 1 ]] && display_on_oled ${temp} ${humd}
+   [[ ${DISPLAY_ON_OLED} -eq 1 ]] && display_on_oled ${temp} ${humd} || true
    sleep ${intv_sec}
 done
