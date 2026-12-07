@@ -41,10 +41,10 @@ while [ true ] ; do
    for i in $(seq 0 9) ; do
 	#echo -n "7.${i}H" > ${ROWS2TO6_LARGE}
 	echo 'TEMPERATURE' > ${ROW0}
-	echo -n "28.${i}C" > ${ROWS2TO6_LARGE}
+	echo -n "25.${i}C" > ${ROWS2TO6_LARGE}
 	sleep 2
 	echo 'HUMIDITY %' > ${ROW0}
-	echo -n "88.${i}%" > ${ROWS2TO6_LARGE}
+	echo -n "68.${i}%" > ${ROWS2TO6_LARGE}
 	sleep 2
    done
 done
@@ -112,6 +112,10 @@ trap 'echo "Ok quitting" ; clrscr ; exit 0' INT QUIT #EXIT
 
 SLAVE_ADDR=004c
 #SLAVE_ADDR=003c
+
+SLAVE_ADDR=$(dmesg |grep "all sysfs files setup, display On"|awk '{print $4}' | sed 's/.$//'|cut -d'-' -f2)
+echo "Detected SLAVE_ADDR=${SLAVE_ADDR}"
+
 SYSFS_DIR=/sys/bus/i2c/devices/${I2C_BUS}-${SLAVE_ADDR}
 ROW0=${SYSFS_DIR}/write_smallfont_to_row0
 ROW1=${SYSFS_DIR}/write_smallfont_to_row1
